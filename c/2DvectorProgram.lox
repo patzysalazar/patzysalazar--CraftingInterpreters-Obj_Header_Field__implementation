@@ -1,0 +1,52 @@
+fun Vector(x, y){//constructor
+    fun whichFunction(input){
+        fun getXcoordinate(){// gets x coordinate
+            return x;
+        }
+        fun setXcoordinate(newXval){// update to new x coordinate if change
+            x = newXval;
+
+        }
+        fun getYcoordinate(){// gets y coordinate
+            return y;
+        }
+        fun setYcoordinate(newYval){// update to new y coordinate if change
+            y = newYval;
+
+        }
+
+        fun addVector(secondVector){// the addition of x and y coordinates from the 2 vectors to create new third vector
+            var secondXcoordinate = secondVector("getx")();
+            var secondYcoordinate = secondVector("gety")();
+            var newVectorfromAddition = Vector(x + secondXcoordinate, y + secondYcoordinate);
+            return newVectorfromAddition;
+        }
+
+// below is based on input to know which function should be called
+        if (input == "getx") return getXcoordinate;
+        if (input == "gety") return getYcoordinate;
+        if (input == "setx") return setXcoordinate;
+        if (input == "sety") return setYcoordinate;
+        if (input == "add") return addVector;
+        print "unknown input";
+        return nil;
+    }
+
+    return whichFunction;
+}
+fun printVector(vector){
+    print vector("getx")();
+    print vector("gety")();
+    print"------------------------------";
+}
+
+var firstVector = Vector(5, 10);
+printVector(firstVector);
+
+
+
+var secondVector = Vector(15, 20);
+printVector(secondVector);
+
+var thirdVector = firstVector("add")(secondVector);
+printVector(thirdVector);
