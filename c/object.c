@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <stdlib.h>
+
 #include "memory.h"
 #include "object.h"
 //> Hash Tables object-include-table
@@ -18,13 +20,18 @@
 
 static Obj* allocateObject(size_t size, ObjType type) {
   Obj* object = (Obj*)reallocate(NULL, 0, size);
-  object->type = type;
+
+  HEADER(object) = ((uint64_t)type << 56) | (uint64_t)(uintptr_t)vm.objects;// combines the obj type stored in upper 8 bits and the pointer to previos head in 48 bits into 64 bit header
+
+
+
+  //object->type = type;
 //> Garbage Collection init-is-marked
-  object->isMarked = false;
+  //object->isMarked = false;
 //< Garbage Collection init-is-marked
 //> add-to-list
-  
-  object->next = vm.objects;
+
+  //object->next = vm.objects;
   vm.objects = object;
 //< add-to-list
 //> Garbage Collection debug-log-allocate
@@ -255,10 +262,10 @@ void printObject(Value value) {
       //printFunction(AS_BOUND_METHOD(value)->method->function);
       Obj* method = AS_BOUND_METHOD(value)->method;
 
-      if(method->type == OBJ_FUNCTION){// if method regular funct print funct name
+      if(objType(method) == OBJ_FUNCTION){// if method regular funct print funct name
         printFunction((ObjFunction*)method);
       }
-      else if(method->type == OBJ_CLOSURE){// if method closure, get funct inside closure and print funct name
+      else if(objType(method) == OBJ_CLOSURE){// if method closure, get funct inside closure and print funct name
         printFunction(((ObjClosure*)method)->function);
       }
       break;

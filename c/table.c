@@ -217,7 +217,7 @@ void tableRemoveWhite(Table* table) {
     Entry* entry = &table->entries[i];
     //!IS_EMPTY(entry->key) - checks if key
     //!AS_STRING(entry->key)->obj.isMarked - checks if string unmarked in garbage collection
-    if (!IS_EMPTY(entry->key) && !AS_STRING(entry->key)->obj.isMarked) {
+    if (!IS_EMPTY(entry->key) && !isMarked(&AS_STRING(entry->key)->obj)) {
       tableDelete(table, entry->key);
     }
   }

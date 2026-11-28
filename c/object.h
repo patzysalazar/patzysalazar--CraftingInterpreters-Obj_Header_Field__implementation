@@ -12,7 +12,7 @@
 #include "value.h"
 //> obj-type-macro
 
-#define OBJ_TYPE(value)        (AS_OBJ(value)->type)
+#define OBJ_TYPE(value)        (objType(AS_OBJ(value)))
 //< obj-type-macro
 //> is-string
 
@@ -59,8 +59,15 @@
 //< Calls and Functions as-native
 #define AS_STRING(value)       ((ObjString*)AS_OBJ(value))
 #define AS_CSTRING(value)      (((ObjString*)AS_OBJ(value))->Chars)
+
+
+#include <stdlib.h>
 //< as-string
 //> obj-type
+
+
+#define HEADER(object) ((object)->header)// macro for object->header
+#define HEXA_DEX_BIT_MASK  0xffff000000000000ULL
 
 typedef enum {
 //> Methods and Initializers obj-type-bound-method
@@ -89,15 +96,49 @@ typedef enum {
 //< obj-type
 
 struct Obj {
-  ObjType type;
+
+  uint64_t header;
+  //ObjType type;
 //> Garbage Collection is-marked-field
-  bool isMarked;
+  //bool isMarked;
 //< Garbage Collection is-marked-field
 //> next-field
-  struct Obj* next;
+  //struct Obj* next;
 //< next-field
 };
 //> Calls and Functions obj-function
+static inline ObjType objType(Obj* object){// retreive obj type
+    return (ObjType)((HEADER(object) >> 56) & 0xff);
+}
+static inline bool isMarked(Obj* object){// checks if object marked
+    return (bool)((HEADER(object) >> 48) & 0x01);
+
+}
+static inline Obj* objNext(Obj* object){// retrieves next obj pointer
+    return (Obj*)(uintptr_t)(HEADER(object) & 0x0000ffffffffffffULL);
+
+}
+
+
+static inline void setIsMarked(Obj* object, bool marked){// marked by garbage collector?
+    if(marked){
+        HEADER(object) |= (1ULL <<48);// if marked set bit 48 to 1
+    }
+    else if(!marked){
+    HEADER(object) &= ~(1ULL <<48);// else set to 0
+    }
+}
+
+static inline void setObjNext(Obj* object, Obj* next){//updates next obj pointer
+
+    HEADER(object) &= HEXA_DEX_BIT_MASK;// gets 16 upper bits and clears lower 48 bits
+    HEADER(object) |=(uint64_t)(uintptr_t) next;// puts new pointer in lower 48 bits
+
+}
+
+
+
+
 
 typedef struct {
   Obj obj;
@@ -218,7 +259,7 @@ void printObject(Value value);
 //< copy-string-h
 //> is-obj-type
 static inline bool isObjType(Value value, ObjType type) {
-  return IS_OBJ(value) && AS_OBJ(value)->type == type;
+  return IS_OBJ(value) && objType(AS_OBJ(value)) == type;
 }
 
 //< is-obj-type

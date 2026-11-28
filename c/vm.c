@@ -110,11 +110,11 @@ static void resetStack() {
 static ObjFunction* getFrameFunct(CallFrame* frame){
 // gets the current call frame,its function object and type of that object
 // used to check if function is a regular function - ObjFunction - or closure - ObjClosure -
-ObjType typeOfFunct = frame->function->type;
-  if(typeOfFunct == OBJ_FUNCTION){// if regular function
-    return (ObjFunction*)frame->function;// return reg function
-  }
-  else if(typeOfFunct == OBJ_CLOSURE){// if closure
+                            ObjType typeOfFunct = objType(frame->function);
+                              if(typeOfFunct == OBJ_FUNCTION){// if regular function
+                                return (ObjFunction*)frame->function;// return reg function
+                              }
+                              else if(typeOfFunct == OBJ_CLOSURE){// if closure
     return ((ObjClosure*)frame->function)->function;//return ObjFunction stored inside closure
 
   }

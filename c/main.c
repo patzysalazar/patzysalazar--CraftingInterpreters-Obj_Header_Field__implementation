@@ -15,6 +15,7 @@
 //< main-include-debug
 //> A Virtual Machine main-include-vm
 #include "vm.h"
+#include "object.h"
 //< A Virtual Machine main-include-vm
 //> Scanning on Demand repl
 
@@ -82,7 +83,7 @@ static void runFile(const char* path) {
 int main(int argc, const char* argv[]) {
 //> A Virtual Machine main-init-vm
   initVM();
-
+  printf("%zu bytes\n", sizeof(Obj));
 
   //> Chunks of Bytecode main-c
   //> Scanning on Demand main-includes
